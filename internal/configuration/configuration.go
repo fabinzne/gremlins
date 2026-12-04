@@ -14,6 +14,7 @@
  *    limitations under the License.
  */
 
+// Package configuration manages application settings from flags, config files, and environment variables.
 package configuration
 
 import (
@@ -46,6 +47,7 @@ const (
 	UnleashDiffRef               = "unleash.diff"
 	UnleashThresholdEfficacyKey  = "unleash.threshold.efficacy"
 	UnleashThresholdMCoverageKey = "unleash.threshold.mutant-coverage"
+	UnleashOutputDiffStatusesKey = "unleash.output-diff-statuses"
 )
 
 const (

@@ -18,6 +18,7 @@ package engine_test
 
 import (
 	"errors"
+	"fmt"
 	"go/token"
 	"io"
 	"os"
@@ -55,20 +56,29 @@ func viperReset() {
 }
 
 func loadFixture(fixture, fromPackage string) (fstest.MapFS, gomodule.GoModule, func()) {
-	f, _ := os.Open(fixture)
-	src, _ := io.ReadAll(f)
+	//nolint:gosec // test code reading test fixtures
+	f, err := os.Open(fixture)
+	if err != nil {
+		panic(fmt.Sprintf("failed to open test fixture %s: %v", fixture, err))
+	}
+	src, err := io.ReadAll(f)
+	if err != nil {
+		_ = f.Close()
+		panic(fmt.Sprintf("failed to read test fixture %s: %v", fixture, err))
+	}
 	filename := filenameFromFixture(fixture)
 	mapFS := fstest.MapFS{
 		filename: {Data: src},
 	}
 
-	return mapFS, gomodule.GoModule{
-			Name:       "example.com",
-			Root:       ".",
-			CallingDir: fromPackage,
-		}, func() {
-			_ = f.Close()
-		}
+	mod := gomodule.GoModule{
+		Name:       "example.com",
+		Root:       ".",
+		CallingDir: fromPackage,
+	}
+	closeFixture := func() { _ = f.Close() }
+
+	return mapFS, mod, closeFixture
 }
 
 func filenameFromFixture(fix string) string {
@@ -187,5 +197,13 @@ func (m *mutantStub) Apply() error {
 func (m *mutantStub) Rollback() error {
 	m.rollbackCalled = true
 
+	return nil
+}
+
+func (*mutantStub) OrigSnippet() []byte {
+	return nil
+}
+
+func (*mutantStub) MutatedSnippet() []byte {
 	return nil
 }

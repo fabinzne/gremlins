@@ -14,6 +14,7 @@
  *    limitations under the License.
  */
 
+// Package coverage analyzes Go test coverage to identify which code is tested.
 package coverage
 
 import (
@@ -202,5 +203,5 @@ func (c *Coverage) removeModuleFromPath(p *cover.Profile) string {
 	path := strings.ReplaceAll(p.FileName, c.mod.Name+"/", "")
 	path, _ = filepath.Rel(c.mod.CallingDir, path)
 
-	return path
+	return filepath.ToSlash(path) // normalize to slashes
 }
